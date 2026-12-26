@@ -66,3 +66,14 @@ SELECT genre, COUNT(*) AS tracks, AVG(popularity) AS mean,
  AVG(popularity>=60) AS p60, AVG(popularity>=70) AS p70, AVG(popularity>=80) AS p80,
  AVG(popularity=0) AS zero
 FROM ordered GROUP BY genre;
+
+-- Store each unordered pair once. Diagonals give per-genre totals.
+-- Each ID belongs to a label at most once. Missing pairs have zero overlap.
+CREATE VIEW overlap AS
+SELECT a.genre AS first_label, b.genre AS second_label,
+       SUM(t.popularity>=60) AS n60, SUM(t.popularity>=70) AS n70,
+       SUM(t.popularity>=80) AS n80
+FROM membership a JOIN membership b ON a.track_id=b.track_id AND a.genre<=b.genre
+JOIN tracks t ON t.track_id=a.track_id
+WHERE t.popularity>=60
+GROUP BY a.genre,b.genre;

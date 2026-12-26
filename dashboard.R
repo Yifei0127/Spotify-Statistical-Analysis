@@ -1,6 +1,6 @@
 # The browser receives summary tables only. This step can run without the raw CSV.
 tables <- c("genre_metrics","genre_audio","features","correlations","importance",
-            "models","folds","audit","sensitivity")
+            "models","folds","audit","sensitivity","overlap","zero_check")
 summary_data <- lapply(setNames(tables,tables),function(name) {
   x <- read.csv(paste0("output/",name,".csv"),encoding="UTF-8",check.names=FALSE)
   stopifnot(!anyNA(x), !any(c("track_id","artists","track_name") %in% names(x)))

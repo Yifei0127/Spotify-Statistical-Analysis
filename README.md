@@ -1,15 +1,28 @@
-# Spotify popularity across 114 genres
+# Spotify genre benchmarking and popularity analysis
 
-[Explore the interactive report](https://yifei0127.github.io/spotify.html?v=b85ad17) · [View the SQL](model.sql) · [Review the model evaluation](evaluate.R)
+[Explore the interactive report](https://yifei0127.github.io/spotify.html?v=genre-pairs) · [SQL](model.sql) · [R analysis](benchmark.R)
 
-**Which genres make useful benchmarks for an independent artist?** I compared 89,740 unique tracks using two measures of popularity. Only **pop and K-pop** made both top-ten lists at a cutoff of 70.
+**Which genre should an independent artist add to a reference playlist?** I compared 89,740 track IDs across 114 labels. I used a score of 70 as an exploratory cutoff, then checked how the answer changes at 60 and 80.
 
-| Genre | Mean popularity (0–100) | Share scoring 70+ |
-|---|---:|---:|
-| Pop-film | 59.28 | 6.71% |
-| Pop | 47.91 | 31.92% |
+### Start with a sound, then check for duplicates
 
-Pop-film leads on average score. Pop leads on the share of high-scoring tracks. Choose the measure that matches the comparison you want to make. In the [interactive report](https://yifei0127.github.io/spotify.html?v=b85ad17), switch between 60, 70 and 80 to see the overlap shrink from three genres to one.
+Pop-film leads on mean score (59.28). Pop has the highest share scoring 70+ (31.92%). Only pop and K-pop make both top tens. But even a highly ranked genre can add very little to an existing playlist.
+
+Starting with the **317 pop IDs** scoring 70+ in this sample, each row below is a separate choice.
+
+| Add one label | IDs at 70+ | Already in pop | New IDs | Combined IDs |
+|---|---:|---:|---:|---:|
+| Pop-film | 67 | 67 | **0** | 317 |
+| Dance | 244 | 58 | **186** | 503 |
+| Electro | 240 | 19 | **221** | 538 |
+
+If electro fits the desired sound, it adds the most new IDs at 70+. At 60+, pop-film adds 320 IDs beyond pop. Set a musical direction and a score threshold before comparing coverage. Different releases can have different IDs even for the same recording.
+
+### Would a different cleaning decision change the result?
+
+Yes. We keep all 9,347 zero scores because their cause is unknown. If restricted to positive scores, dance leads at 70+ (244/505, 48.32%) ahead of pop (317/817, 38.80%). Including zeros gives 244/965 (25.28%) and 317/993 (31.92%) respectively. The overlap between the two top tens changes from two to five when zeros are excluded.
+
+[Genre intersections](output/overlap.csv) · [Zero-score check](output/zero_check.csv)
 
 ### Can audio features help select reference tracks?
 
@@ -18,6 +31,28 @@ At 70+, instrumentalness showed the largest standardized difference between grou
 ### What the sample can tell us
 
 Each genre started with 1,000 rows, so the rankings cannot establish market share. I counted each track once overall and once per distinct genre membership for genre comparisons. This matters because 16,299 tracks carry multiple labels.
+
+## Data source
+
+The analysis uses the ALY6010 course copy of `spotify-tracks-dataset.csv`. The corresponding public reference is Maharshi Pandya’s [Spotify Tracks Dataset on Kaggle](https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset). The [author’s public mirror](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset) matches the schema, row count and first record used here. Its [upload history](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset/commits/main) dates the CSV upload to June 14, 2023. The score collection date is unknown. The public description mentions 125 labels, while the course file contains 114 distinct labels.
+
+The [mirror metadata](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset/blob/main/README.md) lists BSD without a specific variant. The course copy's terms and byte-for-byte equivalence to the mirror are unverified. Obtain the data from the publisher under the applicable terms. This repository distributes summaries only.
+
+<details>
+<summary>Field guide and input version</summary>
+
+| Field | Interpretation |
+|---|---|
+| `track_id` | Spotify track identifier used for counting and overlap |
+| `track_genre` | One label per source row. IDs can recur across labels |
+| `popularity` | Snapshot score from 0 to 100. It is not a stream count |
+| `artists` | Semicolon-separated credits used to separate training and test tracks |
+| `duration_ms`, `loudness`, `tempo` | Converted minutes, loudness in dB and tempo in BPM |
+| Other audio inputs | Danceability, energy, speechiness, acousticness, instrumentalness, liveness and valence |
+
+Course file SHA-256: `ec711ddd8f9b88a80c1a51b5a4f860b1c907d4ccff2e1e7f8bb5feec09377cb1`. Index columns are ignored. The [SQL overlap view](model.sql) stores one row per unordered pair with at least one shared ID at 60+. A diagonal is a label total. Absent pairs count as zero. [R checks](benchmark.R) compare each count to a direct set intersection.
+
+</details>
 
 <details>
 <summary>Methods, validation and supporting data</summary>
@@ -65,18 +100,20 @@ I retained 9,347 zero scores and averaged scores across observations for each ID
 <details>
 <summary>Reproduce the analysis</summary>
 
-**Rebuild just the interactive report** from the nine published summary tables with R and `jsonlite`. Run `source("dashboard.R")` in RStudio from the repository root, then open `Spotify_Explorer.html` in a browser.
+**Rebuild just the interactive report** from the eleven published summary tables with R and `jsonlite`. Run `source("dashboard.R")` in RStudio from the repository root, then open `Spotify_Explorer.html` in a browser.
 
-**Reproduce the full study** with the original 114,000-row ALY6010 Spotify tracks CSV saved as `spotify-tracks-dataset.csv` in the repository root. Use R 4.5 with UTF-8 support. Install the packages once, then run the second line for each rebuild.
+**Reproduce the full study** with the original 114,000-row ALY6010 Spotify tracks CSV saved as `spotify-tracks-dataset.csv` in the repository root. Use R 4.5 with UTF-8 support. If using the public dataset.csv, rename it first. The checks require the course snapshot’s counts and artist assignments. Install the packages once, then run the second line for each rebuild.
 
 ```r
 install.packages(c("DBI", "RSQLite", "stringi", "jsonlite", "rpart"))
 source("run.R")
 ```
 
-[build.R](build.R) loads the CSV and runs [model.sql](model.sql) in SQLite. [robustness.R](robustness.R) checks the impact of cleaning decisions. [study.R](study.R) computes feature differences and separates artists. [evaluate.R](evaluate.R) fits and tests the models. [dashboard.R](dashboard.R) embeds the summaries into the HTML template. The raw data, database and track-level exports remain local. The optional Power BI snapshot is separate from this workflow.
+The default adapter uses DBI and RSQLite. If RSQLite is unavailable, [the fallback](tools/sqlite.cjs) runs the same SQL via Node.js 24’s built-in SQLite engine. The fallback was tested end to end with R 4.5.1 and Node.js 24.24.0.
 
-[Original course script](analysis.R) · [SQL exercises](PRACTICE.md) · [Optional Power BI source](PowerBI/)
+[build.R](build.R) loads the CSV and runs [model.sql](model.sql) in SQLite. [robustness.R](robustness.R) checks the impact of cleaning decisions. [benchmark.R](benchmark.R) checks all label pairs and zero-score scenarios. [study.R](study.R) computes feature differences and separates artists. [evaluate.R](evaluate.R) fits and tests the models. [dashboard.R](dashboard.R) embeds the summaries into the HTML template. The raw data, database and track-level exports remain local. The optional Power BI snapshot is separate from this workflow.
+
+[Original course script](extras/analysis.R) · [SQL exercises](extras/PRACTICE.md) · [Optional Power BI source](PowerBI/)
 
 </details>
 

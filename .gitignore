@@ -16,3 +16,5 @@ __pycache__/
 !output/importance.csv
 !output/models.csv
 !output/folds.csv
+!output/zero_check.csv
+!output/overlap.csv
