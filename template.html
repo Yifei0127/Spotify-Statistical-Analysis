@@ -11,32 +11,32 @@
 const D=/*DATA*/;
 const $=id=>document.getElementById(id),f=(x,k=2)=>Number(x).toFixed(k),pct=(x,k=1)=>f(100*x,k)+'%',num=x=>x.toLocaleString('en-US'),cap=s=>s[0].toUpperCase()+s.slice(1),name=k=>({minutes:'Duration (min)',loudness:'Loudness (dB)',tempo:'Tempo (BPM)'}[k]||cap(k));
 const nav=['Overview','Genres','Audio features','Prediction','Data quality'],g=D.genre_metrics,models=D.models,a=Object.fromEntries(D.audit.map(r=>[r.metric,r.value])),keys=D.correlations.map(d=>d.feature);
-let cut=70,tab=0,sort='mean',genre='pop',feat='danceability',metric='mae';
+let cut=70,tab=0,sort='mean',genre='pop',feat='danceability';
 const ranked=k=>[...g].sort((a,b)=>b[k]-a[k]||a.genre.localeCompare(b.genre,'en'));
-const top=k=>ranked(k).slice(0,10),share=()=> 'p'+cut,common=()=>top('mean').filter(d=>top(share()).includes(d)),features=()=>D.features.filter(d=>d.threshold===cut).sort((a,b)=>Math.abs(b.std_gap)-Math.abs(a.std_gap));
+const topGenres=k=>ranked(k).slice(0,10),share=()=> 'p'+cut,common=()=>topGenres('mean').filter(d=>topGenres(share()).includes(d)),features=()=>D.features.filter(d=>d.threshold===cut).sort((a,b)=>Math.abs(b.std_gap)-Math.abs(a.std_gap));
 const val=(d,k)=>k==='genre'?d.genre:k==='mean'||k==='median'?f(d[k]):k==='tracks'?num(d[k]):pct(d[k],2);
 const intro=(title,p)=>'<div class="intro"><h2>'+title+'</h2><p>'+p+'</p></div>';
 const opts=(xs,v,fn=x=>x)=>xs.map(x=>'<option value="'+x+'" '+(x===v?'selected':'')+'>'+fn(x)+'</option>').join('');
 function controls(id,list,selected,click){$(id).replaceChildren();list.forEach(k=>{let b=document.createElement('button');b.textContent=id==='cut'?'≥ '+k:k;b.setAttribute('aria-pressed',k===selected);b.onclick=()=>click(k);$(id).append(b)})}
 function table(headers,rows,cl=''){return '<div class="wrap"><table class="'+cl+'"><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
 function stats(pairs){return '<div class="kpis">'+pairs.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div>'}
-function ranks(k,title){let list=top(k);return '<div class="panel"><h3>'+title+'</h3>'+list.map((d,i)=>'<div class="rank '+(common().includes(d)?'hi':'')+'"><small>'+String(i+1).padStart(2,'0')+'</small><span>'+d.genre+'</span><div class="rail"><i style="width:'+100*d[k]/list[0][k]+'%"></i></div><b>'+val(d,k)+'</b></div>').join('')+'</div>'}
+function ranks(k,title){let list=topGenres(k);return '<div class="panel"><h3>'+title+'</h3>'+list.map((d,i)=>'<div class="rank '+(common().includes(d)?'hi':'')+'"><small>'+String(i+1).padStart(2,'0')+'</small><span>'+d.genre+'</span><div class="rail"><i style="width:'+100*d[k]/list[0][k]+'%"></i></div><b>'+val(d,k)+'</b></div>').join('')+'</div>'}
 function overview(){
  $('page').innerHTML=stats([['Unique track IDs',num(a.unique_tracks)],['Genre labels',g.length],['Scoring ≥ '+cut,num(features()[0].above_n)],['Top 10 overlap',common().length+' / 10']])+
- intro('Two rankings, '+common().length+' shared '+(common().length===1?'genre':'genres')+'.','For the highest average, start with <b>'+top('mean')[0].genre+'</b>. For the largest share scoring at least '+cut+', start with <b>'+top(share())[0].genre+'</b>. Change the cutoff to see which labels stay near the top.')+
+ intro('Two rankings, '+common().length+' shared '+(common().length===1?'genre':'genres')+'.','For the highest average, start with <b>'+topGenres('mean')[0].genre+'</b>. For the largest share scoring at least '+cut+', start with <b>'+topGenres(share())[0].genre+'</b>. Change the cutoff to see which labels stay near the top.')+
  '<div class="two">'+ranks('mean','Mean popularity · points')+ranks(share(),'Share scoring '+cut+'+ · %')+'</div><div class="note"><span class="hi">Green</span> marks genres in both lists. Bars scale to the leader in each list. Ranking uses unrounded values, with alphabetical tie breaks.</div><button class="action" onclick="go(1)">Explore all 114 genres →</button>'+
  '<div class="two"><div><span class="tag">Audio features</span><h3>'+name(features()[0].feature)+' separates the groups most</h3><p>Measured by the absolute mean difference in standard deviation units. Genre mix can influence the result.</p><button class="action" onclick="go(2)">Compare the ten features →</button></div><div><span class="tag">Prediction</span><h3>'+f(models[3].mae)+' points of average error</h3><p>Even the tree ensemble misses individual scores by a wide margin when the artists are absent from training.</p><button class="action" onclick="go(3)">Inspect validation results →</button></div></div>'}
 function genres(){
  $('page').innerHTML=intro('Does a high average mean more top tracks?','Each dot is a genre. Select one to compare its average, median and share above the cutoff. The sample has 1,000 source rows per label, so these counts cannot measure market share.')+
  '<div class="panel"><div class="row"><label>Highlight &nbsp;<select id="pick">'+opts(g.map(d=>d.genre),genre)+'</select></label><span id="detail"></span></div><div id="plot"></div></div><br><div class="row"><input type="search" id="search" placeholder="Find a genre" aria-label="Find a genre"><label>Rank by &nbsp;<select id="sort">'+opts(['mean','median','share','zero'],sort,k=>({mean:'Mean score',median:'Median score',share:'High score share',zero:'Zero score share'})[k])+'</select></label></div><div id="list"></div><p class="note">Scores of zero are retained. Genre membership overlaps. Summing rows double counts tracks.</p>';
- function plot(){let s=g.find(d=>d.genre===genre),k=share(),mx=Math.ceil(top(k)[0][k]*10)/10;
+ function plot(){let s=g.find(d=>d.genre===genre),k=share(),mx=Math.ceil(topGenres(k)[0][k]*10)/10;
  $('detail').textContent=s.genre+'  /  mean '+f(s.mean)+' · median '+f(s.median,1)+' · '+pct(s[k])+' at '+cut+'+';
  let xx=d=>65+d.mean*10,yy=d=>260-225*d[k]/mx;
  let svg='<svg viewBox="0 0 740 313" role="img" aria-label="Mean popularity versus high score share by genre" fill="#c6c8ce" font-size="14">';
  for(let i=0;i<=4;i++){let y=260-i*225/4;svg+='<path stroke="#404046" d="M65 '+y+'H715"/><text text-anchor="end" x="55" y="'+(y+5)+'">'+pct(i*mx/4,1)+'</text>'}
  for(let i=0;i<=60;i+=10)svg+='<text text-anchor="middle" x="'+(65+i*10)+'" y="281">'+i+'</text>';
  svg+='<text x="65" y="18">Share scoring '+cut+'+</text><text x="345" y="306">Mean score</text>';
- for(let d of [...g,s])svg+='<circle data-genre="'+d.genre+'" cx="'+xx(d)+'" cy="'+yy(d)+'" r="'+(d===s?7:4.5)+'" fill="'+(d===s?'#d4fc65':'#b7a3ff99')+'" style="cursor:pointer"><title>'+d.genre+' · '+f(d.mean)+' / '+pct(d[k])+'</title></circle>';
+ for(let d of [...g.filter(item=>item!==s),s])svg+='<circle data-genre="'+d.genre+'" cx="'+xx(d)+'" cy="'+yy(d)+'" r="'+(d===s?7:4.5)+'" fill="'+(d===s?'#d4fc65':'#b7a3ff99')+'" style="cursor:pointer"><title>'+d.genre+' · '+f(d.mean)+' / '+pct(d[k])+'</title></circle>';
  $('plot').innerHTML=svg+'</svg>';document.querySelectorAll('circle').forEach(c=>c.onclick=()=>{$('pick').value=genre=c.dataset.genre;plot()})}
  function list(){let rows=ranked(sort==='share'?share():sort).map((d,i)=>[i+1,d.genre,num(d.tracks),f(d.mean),f(d.median,1),pct(d[share()],2),pct(d.zero)]).filter(r=>r[1].includes($('search').value.toLowerCase().trim()));$('list').innerHTML=rows.length?table(['Rank','Genre','Tracks','Mean','Median',cut+'+','Score 0'],rows):'No matching genres.'}
  $('pick').onchange=e=>{genre=e.target.value;plot()};$('sort').onchange=e=>{sort=e.target.value;list()};$('search').oninput=list;plot();list()}
