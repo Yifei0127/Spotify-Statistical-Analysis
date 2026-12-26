@@ -1,0 +1,115 @@
+{
+  "config": "{\"version\": \"5.55\", \"activeSectionIndex\": 0, \"settings\": {\"useStylableVisualContainerHeader\": true}}",
+  "layoutOptimization": 0,
+  "resourcePackages": [],
+  "sections": [
+    {
+      "id": 0,
+      "name": "ReportSection1",
+      "displayName": "01   Counting tracks",
+      "ordinal": 0,
+      "filters": "[]",
+      "width": 1280,
+      "height": 720,
+      "displayOption": 1,
+      "visualContainers": [
+        {
+          "x": 20,
+          "y": 15,
+          "width": 610,
+          "height": 338,
+          "z": 0,
+          "config": "{\"name\": \"00000000010000000001\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 15, \"width\": 610, \"height\": 338, \"z\": 0, \"tabOrder\": 0}}], \"singleVisual\": {\"visualType\": \"clusteredBarChart\", \"projections\": {\"Category\": [{\"queryRef\": \"Scenarios.Scenario\"}], \"Y\": [{\"queryRef\": \"Scenarios.Popularity gap\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"s\", \"Entity\": \"Scenarios\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"Scenario\"}, \"Name\": \"Scenarios.Scenario\", \"NativeReferenceName\": \"Scenario\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"Popularity gap\"}, \"Name\": \"Scenarios.Popularity gap\", \"NativeReferenceName\": \"Popularity gap\"}], \"OrderBy\": [{\"Direction\": 2, \"Expression\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"Popularity gap\"}}}]}, \"drillFilterOtherVisuals\": true, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Louder minus quieter  |  popularity points'\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 650,
+          "y": 15,
+          "width": 610,
+          "height": 338,
+          "z": 1,
+          "config": "{\"name\": \"00000000010000000002\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 650, \"y\": 15, \"width\": 610, \"height\": 338, \"z\": 1, \"tabOrder\": 1}}], \"singleVisual\": {\"visualType\": \"clusteredBarChart\", \"projections\": {\"Category\": [{\"queryRef\": \"Scenarios.Scenario\"}], \"Y\": [{\"queryRef\": \"Scenarios.Share explained\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"s\", \"Entity\": \"Scenarios\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"Scenario\"}, \"Name\": \"Scenarios.Scenario\", \"NativeReferenceName\": \"Scenario\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"Share explained\"}, \"Name\": \"Scenarios.Share explained\", \"NativeReferenceName\": \"Share explained\"}], \"OrderBy\": [{\"Direction\": 2, \"Expression\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"Share explained\"}}}]}, \"drillFilterOtherVisuals\": true, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Variation explained by loudness'\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 20,
+          "y": 365,
+          "width": 610,
+          "height": 338,
+          "z": 2,
+          "config": "{\"name\": \"00000000010000000003\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 365, \"width\": 610, \"height\": 338, \"z\": 2, \"tabOrder\": 2}}], \"singleVisual\": {\"visualType\": \"clusteredBarChart\", \"projections\": {\"Category\": [{\"queryRef\": \"Duration.DurationBand\"}], \"Y\": [{\"queryRef\": \"Duration.Average score\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"s\", \"Entity\": \"Duration\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"DurationBand\"}, \"Name\": \"Duration.DurationBand\", \"NativeReferenceName\": \"DurationBand\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"Average score\"}, \"Name\": \"Duration.Average score\", \"NativeReferenceName\": \"Average score\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"DurationBand\"}}}]}, \"drillFilterOtherVisuals\": true, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Mean popularity by duration'\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 650,
+          "y": 365,
+          "width": 610,
+          "height": 338,
+          "z": 3,
+          "config": "{\"name\": \"00000000010000000004\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 650, \"y\": 365, \"width\": 610, \"height\": 338, \"z\": 3, \"tabOrder\": 3}}], \"singleVisual\": {\"visualType\": \"clusteredBarChart\", \"projections\": {\"Category\": [{\"queryRef\": \"Duration.DurationBand\"}], \"Y\": [{\"queryRef\": \"Duration.Track IDs\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"s\", \"Entity\": \"Duration\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"DurationBand\"}, \"Name\": \"Duration.DurationBand\", \"NativeReferenceName\": \"DurationBand\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"Track IDs\"}, \"Name\": \"Duration.Track IDs\", \"NativeReferenceName\": \"Track IDs\"}], \"OrderBy\": [{\"Direction\": 1, \"Expression\": {\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"DurationBand\"}}}]}, \"drillFilterOtherVisuals\": true, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Unique tracks by duration'\"}}}}}]}}}",
+          "filters": "[]"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "ReportSection2",
+      "displayName": "02   Genre comparisons",
+      "ordinal": 1,
+      "filters": "[]",
+      "width": 1280,
+      "height": 720,
+      "displayOption": 1,
+      "visualContainers": [
+        {
+          "x": 20,
+          "y": 15,
+          "width": 610,
+          "height": 680,
+          "z": 0,
+          "config": "{\"name\": \"00000000020000000001\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 15, \"width\": 610, \"height\": 680, \"z\": 0, \"tabOrder\": 0}}], \"singleVisual\": {\"visualType\": \"clusteredBarChart\", \"projections\": {\"Category\": [{\"queryRef\": \"Genres.Genre\"}], \"Y\": [{\"queryRef\": \"Genres.Mean popularity\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"s\", \"Entity\": \"Genres\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"Genre\"}, \"Name\": \"Genres.Genre\", \"NativeReferenceName\": \"Genre\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"Mean popularity\"}, \"Name\": \"Genres.Mean popularity\", \"NativeReferenceName\": \"Mean popularity\"}], \"OrderBy\": [{\"Direction\": 2, \"Expression\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"Mean popularity\"}}}]}, \"drillFilterOtherVisuals\": true, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Mean popularity by genre'\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 650,
+          "y": 15,
+          "width": 610,
+          "height": 680,
+          "z": 1,
+          "config": "{\"name\": \"00000000020000000002\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 650, \"y\": 15, \"width\": 610, \"height\": 680, \"z\": 1, \"tabOrder\": 1}}], \"singleVisual\": {\"visualType\": \"clusteredBarChart\", \"projections\": {\"Category\": [{\"queryRef\": \"Genres.Genre\"}], \"Y\": [{\"queryRef\": \"Genres.Within-genre gap\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"s\", \"Entity\": \"Genres\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"Genre\"}, \"Name\": \"Genres.Genre\", \"NativeReferenceName\": \"Genre\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"Within-genre gap\"}, \"Name\": \"Genres.Within-genre gap\", \"NativeReferenceName\": \"Within-genre gap\"}], \"OrderBy\": [{\"Direction\": 2, \"Expression\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"Within-genre gap\"}}}]}, \"drillFilterOtherVisuals\": true, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Louder minus quieter  |  split at each genre median'\"}}}}}]}}}",
+          "filters": "[]"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "ReportSection3",
+      "displayName": "03   Audio features",
+      "ordinal": 2,
+      "filters": "[]",
+      "width": 1280,
+      "height": 720,
+      "displayOption": 1,
+      "visualContainers": [
+        {
+          "x": 20,
+          "y": 15,
+          "width": 610,
+          "height": 680,
+          "z": 0,
+          "config": "{\"name\": \"00000000030000000001\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 20, \"y\": 15, \"width\": 610, \"height\": 680, \"z\": 0, \"tabOrder\": 0}}], \"singleVisual\": {\"visualType\": \"clusteredBarChart\", \"projections\": {\"Category\": [{\"queryRef\": \"Genres.Genre\"}], \"Y\": [{\"queryRef\": \"Genres.Mean energy\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"s\", \"Entity\": \"Genres\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"Genre\"}, \"Name\": \"Genres.Genre\", \"NativeReferenceName\": \"Genre\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"Mean energy\"}, \"Name\": \"Genres.Mean energy\", \"NativeReferenceName\": \"Mean energy\"}], \"OrderBy\": [{\"Direction\": 2, \"Expression\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"Mean energy\"}}}]}, \"drillFilterOtherVisuals\": true, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Mean energy'\"}}}}}]}}}",
+          "filters": "[]"
+        },
+        {
+          "x": 650,
+          "y": 15,
+          "width": 610,
+          "height": 680,
+          "z": 1,
+          "config": "{\"name\": \"00000000030000000002\", \"layouts\": [{\"id\": 0, \"position\": {\"x\": 650, \"y\": 15, \"width\": 610, \"height\": 680, \"z\": 1, \"tabOrder\": 1}}], \"singleVisual\": {\"visualType\": \"clusteredBarChart\", \"projections\": {\"Category\": [{\"queryRef\": \"Genres.Genre\"}], \"Y\": [{\"queryRef\": \"Genres.Mean danceability\"}]}, \"prototypeQuery\": {\"Version\": 2, \"From\": [{\"Name\": \"s\", \"Entity\": \"Genres\", \"Type\": 0}], \"Select\": [{\"Column\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"Genre\"}, \"Name\": \"Genres.Genre\", \"NativeReferenceName\": \"Genre\"}, {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"Mean danceability\"}, \"Name\": \"Genres.Mean danceability\", \"NativeReferenceName\": \"Mean danceability\"}], \"OrderBy\": [{\"Direction\": 2, \"Expression\": {\"Measure\": {\"Expression\": {\"SourceRef\": {\"Source\": \"s\"}}, \"Property\": \"Mean danceability\"}}}]}, \"drillFilterOtherVisuals\": true, \"vcObjects\": {\"title\": [{\"properties\": {\"show\": {\"expr\": {\"Literal\": {\"Value\": \"true\"}}}, \"text\": {\"expr\": {\"Literal\": {\"Value\": \"'Mean danceability'\"}}}}}]}}}",
+          "filters": "[]"
+        }
+      ]
+    }
+  ]
+}

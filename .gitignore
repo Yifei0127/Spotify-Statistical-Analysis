@@ -1,0 +1,10 @@
+*.csv
+!output/audit.csv
+!output/genre_report.csv
+!output/sensitivity.csv
+!output/duration_summary.csv
+*.sqlite
+*.zip
+*.pbix
+.pbi/
+__pycache__/
