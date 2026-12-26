@@ -1,6 +1,6 @@
 # Spotify popularity across 114 genres
 
-[Explore the interactive report](https://yifei0127.github.io/spotify.html?v=6487433) · [View the SQL](model.sql) · [Review the model evaluation](evaluate.R)
+[Explore the interactive report](https://yifei0127.github.io/spotify.html?v=b85ad17) · [View the SQL](model.sql) · [Review the model evaluation](evaluate.R)
 
 **Which genres make useful benchmarks for an independent artist?** I compared 89,740 unique tracks using two measures of popularity. Only **pop and K-pop** made both top-ten lists at a cutoff of 70.
 
@@ -9,7 +9,7 @@
 | Pop-film | 59.28 | 6.71% |
 | Pop | 47.91 | 31.92% |
 
-Pop-film leads on average score. Pop leads on the share of high-scoring tracks. Choose the measure that matches the comparison you want to make. In the [interactive report](https://yifei0127.github.io/spotify.html?v=6487433), switch between 60, 70 and 80 to see the overlap shrink from three genres to one.
+Pop-film leads on average score. Pop leads on the share of high-scoring tracks. Choose the measure that matches the comparison you want to make. In the [interactive report](https://yifei0127.github.io/spotify.html?v=b85ad17), switch between 60, 70 and 80 to see the overlap shrink from three genres to one.
 
 ### Can audio features help select reference tracks?
 
