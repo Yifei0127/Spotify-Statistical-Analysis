@@ -1,12 +1,26 @@
-# Spotify music analytics | Popularity patterns and data quality
+# Spotify popularity across 114 genres
 
-[Open the interactive study](https://yifei0127.github.io/spotify.html) · [SQL](model.sql) · [Model evaluation](evaluate.R) · [Power BI source](PowerBI/) · [Portfolio](https://yifei0127.github.io/)
+[Explore the interactive report](https://yifei0127.github.io/spotify.html?v=6487433) · [View the SQL](model.sql) · [Review the model evaluation](evaluate.R)
 
-**Which genres should an independent artist use as benchmarks?** The answer depends on whether a typical score or the frequency of unusually high scores matters. I compared 89,740 track IDs across 114 overlapping genre labels, then tested how much the audio itself tells us about an unfamiliar artist’s track.
+**Which genres make useful benchmarks for an independent artist?** I compared 89,740 unique tracks using two measures of popularity. Only **pop and K-pop** made both top-ten lists at a cutoff of 70.
 
-### 1. Which genre rankings can we trust?
+| Genre | Mean popularity (0–100) | Share scoring 70+ |
+|---|---:|---:|
+| Pop-film | 59.28 | 6.71% |
+| Pop | 47.91 | 31.92% |
 
-Only **pop and K-pop** appear in both top tens by mean score and by share scoring 70+. Pop-film leads by average (59.28), but only 6.71% reach 70. Pop averages 47.91 with 31.92% reaching 70. A mean alone hides that contrast. Check the median and zero share before selecting reference tracks.
+Pop-film leads on average score. Pop leads on the share of high-scoring tracks. Choose the measure that matches the comparison you want to make. In the [interactive report](https://yifei0127.github.io/spotify.html?v=6487433), switch between 60, 70 and 80 to see the overlap shrink from three genres to one.
+
+### Can audio features help select reference tracks?
+
+At 70+, instrumentalness showed the largest standardized difference between groups (−0.446 SD). A tree ensemble using ten audio features reduced average prediction error from 17.25 to 16.07 points for held-out artists. That leaves considerable uncertainty for individual tracks. I would use these features to describe a reference set and avoid forecasting release success from audio alone.
+
+### What the sample can tell us
+
+Each genre started with 1,000 rows, so the rankings cannot establish market share. I counted each track once overall and once per distinct genre membership for genre comparisons. This matters because 16,299 tracks carry multiple labels.
+
+<details>
+<summary>Methods, validation and supporting data</summary>
 
 | Score cutoff | IDs meeting cutoff | Labels in both top tens |
 |---|---:|---:|
@@ -46,9 +60,10 @@ One of 114,000 rows lacked artist, album and title and had zero duration. After 
 
 I retained 9,347 zero scores and averaged scores across observations for each ID because 720 IDs had conflicts without timestamps. The original louder-minus-quieter gap was 0.89 points. Counting IDs once gave 2.01 at the original cutoff and 2.19 after recomputing the median. This illustrates why row weighting matters.
 
-### Reproduce
+</details>
 
-Open Spotify_Explorer.html offline. The four-page Power BI source uses the enhanced PBIR format, an explicit built-in theme and embedded aggregate tables. Extract to a fresh folder to keep the old legacy report.json out of Spotify.Report. Open PowerBI/Spotify.pbip in a compatible Desktop installation and refresh. Theme references, page order and chart bindings were checked programmatically. Desktop screenshots confirmed pages 1, 2 and 4. Page 3 now uses the ValidationScores table and needs a fresh Desktop check. After refresh, the tree ensemble should show MAE 16.07 and out-of-fold R² 8.06%.
+<details>
+<summary>Reproduce the analysis</summary>
 
 To rebuild, use the original ALY6010 Kaggle Spotify track CSV (114,000 rows), Python 3.10+ with NumPy and pandas, SQLite 3.25+, and R with rpart. Run from this directory. Raw data, fold assignments, the local database and per-track exports stay local.
 
@@ -62,4 +77,10 @@ python powerbi.py
 python verify.py
 ```
 
-[SQL practice](PRACTICE.md) · [Original ALY6010 script](analysis.R) (requires tidyverse, janitor and dplyr). The original course analysis by Yifei Huang is unchanged. The SQL pipeline, expanded analysis, validation and dashboards are AI-assisted portfolio work. This independent study is not affiliated with Spotify.
+The last two commands rebuild the optional Power BI project and run the full checks. For the offline interactive report, open `Spotify_Explorer.html` after running `dashboard.py`.
+
+[Original course script](analysis.R) · [SQL exercises](PRACTICE.md) · [Optional Power BI source](PowerBI/)
+
+</details>
+
+The original course analysis by Yifei Huang is unchanged. The SQL pipeline, expanded analysis, validation and dashboards are AI-assisted portfolio work. This independent study is not affiliated with Spotify.
