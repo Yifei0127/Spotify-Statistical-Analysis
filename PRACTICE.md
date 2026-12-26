@@ -1,6 +1,6 @@
 # SQL practice | Spotify
 
-Use output/spotify.sqlite after running build.py. Try each question before inspecting model.sql.
+Use output/spotify.sqlite after running run.R. Try each question before inspecting model.sql.
 
 ### 1. What does one row represent?
 

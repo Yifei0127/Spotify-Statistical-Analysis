@@ -1,4 +1,4 @@
-# Base R. Run after build.py from the project directory.
+# Base R. Run after the SQL import in run.R from the project directory.
 d <- read.csv("output/tracks.csv", encoding="UTF-8", na.strings="", colClasses=c("character","NULL","NULL",rep("numeric",15)))
 raw <- read.csv("output/observations.csv")
 compare <- function(label,x,y,cut=median(x)) {

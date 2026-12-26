@@ -47,7 +47,7 @@ At 70+, instrumentalness averaged 0.034 versus 0.178 below 70. This was the larg
 
 The ensemble reduced MAE by 1.18 points relative to the training mean. Its error still averages about 16 points on a 0–100 scale. Use the features to describe reference tracks, not to forecast whether a release will succeed.
 
-- [Split construction](study.py) assigns lead artist names to five folds (seed 42). For each test fold, remove any training track that shares a credited name with the test set, splitting on semicolons and normalizing case and whitespace. Aliases, name collisions and multiple versions of a recording remain possible.
+- [Split construction](study.R) reuses the original seed-42 split. [split.txt](split.txt) stores one fold number per distinct normalized lead artist in UTF-8 byte order. It contains no names, scores or predictions. For each test fold, remove any training track that shares a credited name with the test set, splitting on semicolons and normalizing case and whitespace. Aliases, name collisions and multiple versions of a recording remain possible.
 - Each ID receives one prediction. Metrics pool all held-out predictions. R² uses the overall observed mean in the denominator, which is why fold training means can score below zero.
 - Inputs are duration, danceability, energy, loudness, speechiness, acousticness, instrumentalness, liveness, valence and tempo. Per fold, 40 regression trees each use bootstrap rows and seven randomly sampled features per tree (seed 42). The high-score cutoff plays no part in model fitting.
 - [Feature importance](output/importance.csv) averages the increase in held-out MAE after one shuffle per feature per fold. Correlated features can share predictive information. [Fold results](output/folds.csv)
@@ -65,19 +65,16 @@ I retained 9,347 zero scores and averaged scores across observations for each ID
 <details>
 <summary>Reproduce the analysis</summary>
 
-To rebuild, use the original ALY6010 Kaggle Spotify track CSV (114,000 rows), Python 3.10+ with NumPy and pandas, SQLite 3.25+, and R with rpart. Run from this directory. Raw data, fold assignments, the local database and per-track exports stay local.
+**Rebuild just the interactive report** from the nine published summary tables with R and `jsonlite`. Run `source("dashboard.R")` in RStudio from the repository root, then open `Spotify_Explorer.html` in a browser.
 
-```sh
-python build.py "spotify-tracks-dataset.csv"
-Rscript robustness.R
-python study.py
-Rscript evaluate.R
-python dashboard.py
-python powerbi.py
-python verify.py
+**Reproduce the full study** with the original 114,000-row ALY6010 Spotify tracks CSV saved as `spotify-tracks-dataset.csv` in the repository root. Use R 4.5 with UTF-8 support. Install the packages once, then run the second line for each rebuild.
+
+```r
+install.packages(c("DBI", "RSQLite", "stringi", "jsonlite", "rpart"))
+source("run.R")
 ```
 
-The last two commands rebuild the optional Power BI project and run the full checks. For the offline interactive report, open `Spotify_Explorer.html` after running `dashboard.py`.
+[build.R](build.R) loads the CSV and runs [model.sql](model.sql) in SQLite. [robustness.R](robustness.R) checks the impact of cleaning decisions. [study.R](study.R) computes feature differences and separates artists. [evaluate.R](evaluate.R) fits and tests the models. [dashboard.R](dashboard.R) embeds the summaries into the HTML template. The raw data, database and track-level exports remain local. The optional Power BI snapshot is separate from this workflow.
 
 [Original course script](analysis.R) · [SQL exercises](PRACTICE.md) · [Optional Power BI source](PowerBI/)
 
