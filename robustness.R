@@ -1,5 +1,5 @@
 # Base R. Run after build.py from the project directory.
-d <- read.csv("output/tracks.csv", encoding="UTF-8", na.strings="", colClasses=c("character","NULL","NULL",rep("numeric",10)))
+d <- read.csv("output/tracks.csv", encoding="UTF-8", na.strings="", colClasses=c("character","NULL","NULL",rep("numeric",15)))
 raw <- read.csv("output/observations.csv")
 compare <- function(label,x,y,cut=median(x)) {
   high <- x>cut
@@ -27,3 +27,4 @@ z <- merge(read.csv("output/genres.csv"),by_genre,by.x="genre",by.y="sample")
 stopifnot(all(z$tracks==z$n),all(is.finite(z$gap)),nrow(z)==length(unique(g$genre)))
 z$n <- NULL
 write.csv(z,"output/genre_report.csv",row.names=FALSE)
+

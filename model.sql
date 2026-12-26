@@ -8,7 +8,9 @@ SELECT track_id, MIN(artists) AS artists, MIN(track_name) AS track_name,
        AVG(popularity) AS popularity, MIN(popularity) AS low_score, MAX(popularity) AS high_score,
        COUNT(*) AS observations, COUNT(DISTINCT track_genre) AS labels,
        MIN(duration_ms)/60000.0 AS minutes, MIN(loudness) AS loudness,
-       MIN(energy) AS energy, MIN(danceability) AS danceability, MIN(valence) AS valence
+       MIN(energy) AS energy, MIN(danceability) AS danceability, MIN(valence) AS valence,
+       MIN(speechiness) AS speechiness, MIN(acousticness) AS acousticness,
+       MIN(instrumentalness) AS instrumentalness, MIN(liveness) AS liveness, MIN(tempo) AS tempo
 FROM complete GROUP BY track_id;
 CREATE UNIQUE INDEX track_key ON tracks(track_id);
 
@@ -50,3 +52,17 @@ SELECT CASE WHEN minutes=0 THEN '6. Unknown' WHEN minutes<2 THEN '1. Under 2 min
  ELSE '5. 5+ min' END AS duration_band, COUNT(*) AS tracks, AVG(popularity) AS avg_score
 FROM tracks GROUP BY duration_band;
 CREATE VIEW observations AS SELECT loudness,popularity FROM complete;
+
+-- Compare the typical track with the upper tail. A track counts once per label.
+CREATE VIEW genre_metrics AS
+WITH ordered AS (
+ SELECT genre, popularity,
+        ROW_NUMBER() OVER(PARTITION BY genre ORDER BY popularity,track_id) AS rn,
+        COUNT(*) OVER(PARTITION BY genre) AS n
+ FROM genre_tracks
+)
+SELECT genre, COUNT(*) AS tracks, AVG(popularity) AS mean,
+ AVG(CASE WHEN rn IN ((n+1)/2,(n+2)/2) THEN popularity END) AS median,
+ AVG(popularity>=60) AS p60, AVG(popularity>=70) AS p70, AVG(popularity>=80) AS p80,
+ AVG(popularity=0) AS zero
+FROM ordered GROUP BY genre;

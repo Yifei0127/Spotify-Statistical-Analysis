@@ -20,12 +20,16 @@ def table(name,file,cols,measures):
     b=base64.b64encode(json.dumps(compact).encode()).decode()
     m='Table.FromRows(Json.Document(Binary.FromText("'+b+'", BinaryEncoding.Base64)), type table ['+', '.join(h+(' = text' if not i else ' = number') for i,h in enumerate(headings))+'])'
     tables.append({'name':name,'columns':[{'name':h,'sourceColumn':h,'dataType':'string' if i==0 else 'double','summarizeBy':'none'} for i,h in enumerate(headings)],'partitions':[{'name':name,'mode':'import','source':{'type':'m','expression':m}}],'measures':[{'name':k,'expression':v,'formatString':'0.00%' if 'explained' in k else '0.00'} for k,v in measures.items()]})
-table('Genres','genre_report',{'genre':'Genre','tracks':'TrackCount','avg_score':'Popularity','gap':'Difference','r2':'RSquared','energy':'Energy','danceability':'Danceability','loudness':'Loudness','threshold':'Cutoff'},{
- 'Mean popularity':'AVERAGE(Genres[Popularity])','Within-genre gap':'AVERAGE(Genres[Difference])','Variation explained':'AVERAGE(Genres[RSquared])','Mean energy':'AVERAGE(Genres[Energy])','Mean danceability':'AVERAGE(Genres[Danceability])'})
-table('Scenarios','sensitivity',{'sample':'Scenario','n':'Records','gap':'Difference','r2':'RSquared'},{
- 'Popularity gap':'MAX(Scenarios[Difference])','Share explained':'MAX(Scenarios[RSquared])'})
-table('Duration','duration_summary',{'duration_band':'DurationBand','tracks':'TrackCount','avg_score':'Popularity'},{
- 'Average score':'AVERAGE(Duration[Popularity])','Track IDs':'SUM(Duration[TrackCount])'})
+table('Genres','genre_metrics',{'genre':'Genre','mean':'AverageScore','p70':'Rate70','median':'Midpoint'},
+      {'Mean popularity':'AVERAGE(Genres[AverageScore])','Percent scoring 70+':'100 * AVERAGE(Genres[Rate70])'})
+table('Scenarios','sensitivity',{'sample':'Scenario','gap':'Difference','r2':'RSquared'},
+      {'Popularity gap':'MAX(Scenarios[Difference])','Share explained':'MAX(Scenarios[RSquared])'})
+table('Models','models',{'model':'Method','mae':'ErrorPoints','r2':'RSquared'},
+      {'Mean absolute error':'MAX(Models[ErrorPoints])','Variation explained':'MAX(Models[RSquared])'})
+table('Features','features',{'feature':'Attribute','threshold':'Cutoff','std_gap':'Gap'},
+      {'Standardized gap':'CALCULATE(MAX(Features[Gap]),Features[Cutoff]=70)'})
+table('Importance','importance',{'feature':'Attribute','delta_mae':'Change'},
+      {'Error increase':'MAX(Importance[Change])'})
 save('Spotify.SemanticModel/model.bim',{'compatibilityLevel':1567,'model':{'culture':'en-US','sourceQueryCulture':'en-US','defaultPowerBIDataSourceVersion':'powerBI_V3','tables':tables}})
 pages=[]
 def page(title,charts):
@@ -44,7 +48,10 @@ def page(title,charts):
         conf={'name':f'{idx+1:010x}{i+1:010x}','layouts':[{'id':0,'position':pos}],'singleVisual':{'visualType':'clusteredBarChart','projections':pro,'prototypeQuery':q,'drillFilterOtherVisuals':True,'vcObjects':{'title':[{'properties':{'show':literal('true'),'text':literal("'"+caption+"'")}}]}}}
         vs.append(dict(x=x,y=y,width=w,height=h,z=i,config=json.dumps(conf),filters='[]'))
     pages.append(dict(id=idx,name='ReportSection'+str(idx+1),displayName=title,ordinal=idx,filters='[]',width=1280,height=720,displayOption=1,visualContainers=vs))
-page('01   Counting tracks',[('Scenarios','Scenario','Popularity gap','Louder minus quieter  |  popularity points'),('Scenarios','Scenario','Share explained','Variation explained by loudness'),('Duration','DurationBand','Average score','Mean popularity by duration'),('Duration','DurationBand','Track IDs','Unique tracks by duration')])
-page('02   Genre comparisons',[('Genres','Genre','Mean popularity','Mean popularity by genre'),('Genres','Genre','Within-genre gap','Louder minus quieter  |  split at each genre median')])
-page('03   Audio features',[('Genres','Genre','Mean energy','Mean energy'),('Genres','Genre','Mean danceability','Mean danceability')])
+page('01   Genre rankings',[('Genres','Genre','Mean popularity','Mean score by genre'),('Genres','Genre','Percent scoring 70+','Share scoring 70 or above (%)')])
+page('02   Audio features',[('Features','Attribute','Standardized gap','70+ vs below 70 | difference in standard deviations'),('Importance','Attribute','Error increase','Change in held-out MAE after shuffling')])
+page('03   Artist validation',[('Models','Method','Mean absolute error','Average absolute error in points'),('Models','Method','Variation explained','Out-of-fold R squared')])
+page('04   Data quality',[('Scenarios','Scenario','Popularity gap','Louder minus quieter | score difference'),('Scenarios','Scenario','Share explained','Loudness alone | in-sample R squared')])
 save('Spotify.Report/report.json',dict(config=json.dumps({'version':'5.55','activeSectionIndex':0,'settings':{'useStylableVisualContainerHeader':True}}),layoutOptimization=0,resourcePackages=[],sections=pages))
+
+

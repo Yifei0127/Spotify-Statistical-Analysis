@@ -8,3 +8,11 @@
 *.pbix
 .pbi/
 __pycache__/
+
+!output/genre_metrics.csv
+!output/genre_audio.csv
+!output/features.csv
+!output/correlations.csv
+!output/importance.csv
+!output/models.csv
+!output/folds.csv
