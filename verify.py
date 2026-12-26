@@ -57,3 +57,23 @@ for page_id in meta["pageOrder"]:
             table=tables[field["Expression"]["SourceRef"]["Entity"]]
             assert field["Property"] in [a["name"] for a in table[kind.lower()+"s"]]
 print("Verified data, theme, pages, visuals and model bindings.")
+
+
+# Validate the inputs to both third-page measures against all four held-out results.
+scores=tables["ValidationScores"]
+expr=scores["partitions"][0]["source"]["expression"]
+data=json.loads(base64.b64decode(re.search(r'FromText\("([^"]+)"',expr).group(1)))
+assert data == [[m["model"], float(m["mae"]),float(m["r2"])] for m in models]
+assert len(set(row[0] for row in data))==4
+for measure,col in zip(scores["measures"],["AbsoluteErrorValue","R2Value"]):
+    assert measure["expression"] == "MAX('ValidationScores'["+col+"])"
+    assert col in [c["name"] for c in scores["columns"]]
+for path in (folder/"pages"/meta["pageOrder"][2]).glob("visuals/*/visual.json"):
+    q=read_json(path)["visual"]["query"]
+    assert q["sortDefinition"]["sort"][0]["field"]==q["queryState"]["Y"]["projections"][0]["field"]
+    for role in ("Category","Y"):
+        projection=q["queryState"][role]["projections"][0]
+        spec=next(iter(projection["field"].values()))
+        assert spec["Expression"]["SourceRef"]["Entity"]=="ValidationScores"
+        assert projection["queryRef"]=="ValidationScores."+spec["Property"]
+print("Validated page 3 model rows, measures, categories and sort fields.")

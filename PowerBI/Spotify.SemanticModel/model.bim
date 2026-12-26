@@ -102,46 +102,46 @@
         ]
       },
       {
-        "name": "Models",
+        "name": "ValidationScores",
         "columns": [
           {
-            "name": "Method",
-            "sourceColumn": "Method",
+            "name": "EstimatorName",
+            "sourceColumn": "EstimatorName",
             "dataType": "string",
             "summarizeBy": "none"
           },
           {
-            "name": "ErrorPoints",
-            "sourceColumn": "ErrorPoints",
+            "name": "AbsoluteErrorValue",
+            "sourceColumn": "AbsoluteErrorValue",
             "dataType": "double",
             "summarizeBy": "none"
           },
           {
-            "name": "RSquared",
-            "sourceColumn": "RSquared",
+            "name": "R2Value",
+            "sourceColumn": "R2Value",
             "dataType": "double",
             "summarizeBy": "none"
           }
         ],
         "partitions": [
           {
-            "name": "Models",
+            "name": "ValidationScores",
             "mode": "import",
             "source": {
               "type": "m",
-              "expression": "Table.FromRows(Json.Document(Binary.FromText(\"W1siVHJhaW5pbmcgbWVhbiIsIDE3LjI0Njg2NTQ1OTcyMzIsIC0wLjAwMjU3MDgyMDIyMzUxMzUxXSwgWyJMb3VkbmVzcyBvbmx5IiwgMTcuMjA2NzUxODc1ODQwMiwgMC4wMDE2ODM1Mjk2NzI4NDIzNV0sIFsiTGluZWFyIC8gMTAiLCAxNi43NTE3NjQyMDQyMTY5LCAwLjAyNjY3MjA3ODQ5NTkxMDZdLCBbIlRyZWUgZW5zZW1ibGUiLCAxNi4wNjkwMTk2OTUyODI0LCAwLjA4MDYxODA5NTQ0OTM3ODRdXQ==\", BinaryEncoding.Base64)), type table [Method = text, ErrorPoints = number, RSquared = number])"
+              "expression": "Table.FromRows(Json.Document(Binary.FromText(\"W1siVHJhaW5pbmcgbWVhbiIsIDE3LjI0Njg2NTQ1OTcyMzIsIC0wLjAwMjU3MDgyMDIyMzUxMzUxXSwgWyJMb3VkbmVzcyBvbmx5IiwgMTcuMjA2NzUxODc1ODQwMiwgMC4wMDE2ODM1Mjk2NzI4NDIzNV0sIFsiTGluZWFyIC8gMTAiLCAxNi43NTE3NjQyMDQyMTY5LCAwLjAyNjY3MjA3ODQ5NTkxMDZdLCBbIlRyZWUgZW5zZW1ibGUiLCAxNi4wNjkwMTk2OTUyODI0LCAwLjA4MDYxODA5NTQ0OTM3ODRdXQ==\", BinaryEncoding.Base64)), type table [EstimatorName = text, AbsoluteErrorValue = number, R2Value = number])"
             }
           }
         ],
         "measures": [
           {
-            "name": "Mean absolute error",
-            "expression": "MAX(Models[ErrorPoints])",
+            "name": "Validation MAE",
+            "expression": "MAX('ValidationScores'[AbsoluteErrorValue])",
             "formatString": "0.00"
           },
           {
-            "name": "Variation explained",
-            "expression": "MAX(Models[RSquared])",
+            "name": "Validation R2",
+            "expression": "MAX('ValidationScores'[R2Value])",
             "formatString": "0.00%"
           }
         ]

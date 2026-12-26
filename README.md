@@ -48,7 +48,7 @@ I retained 9,347 zero scores and averaged scores across observations for each ID
 
 ### Reproduce
 
-Open Spotify_Explorer.html offline. The four-page Power BI source uses the enhanced PBIR format, an explicit built-in theme and embedded aggregate tables. Extract to a fresh folder to keep the old legacy report.json out of Spotify.Report. Open PowerBI/Spotify.pbip in a compatible Desktop installation and refresh. Theme references, page order and chart bindings were checked programmatically. Desktop rendering is unverified.
+Open Spotify_Explorer.html offline. The four-page Power BI source uses the enhanced PBIR format, an explicit built-in theme and embedded aggregate tables. Extract to a fresh folder to keep the old legacy report.json out of Spotify.Report. Open PowerBI/Spotify.pbip in a compatible Desktop installation and refresh. Theme references, page order and chart bindings were checked programmatically. Desktop screenshots confirmed pages 1, 2 and 4. Page 3 now uses the ValidationScores table and needs a fresh Desktop check. After refresh, the tree ensemble should show MAE 16.07 and out-of-fold R² 8.06%.
 
 To rebuild, use the original ALY6010 Kaggle Spotify track CSV (114,000 rows), Python 3.10+ with NumPy and pandas, SQLite 3.25+, and R with rpart. Run from this directory. Raw data, fold assignments, the local database and per-track exports stay local.
 

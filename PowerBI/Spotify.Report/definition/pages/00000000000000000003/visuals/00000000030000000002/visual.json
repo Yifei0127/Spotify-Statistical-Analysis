@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Models"
+                      "Entity": "ValidationScores"
                     }
                   },
-                  "Property": "Method"
+                  "Property": "EstimatorName"
                 }
               },
-              "queryRef": "Models.Method",
-              "nativeQueryRef": "Method",
+              "queryRef": "ValidationScores.EstimatorName",
+              "nativeQueryRef": "EstimatorName",
               "active": true
             }
           ]
@@ -39,14 +39,14 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Models"
+                      "Entity": "ValidationScores"
                     }
                   },
-                  "Property": "Variation explained"
+                  "Property": "Validation R2"
                 }
               },
-              "queryRef": "Models.Variation explained",
-              "nativeQueryRef": "Variation explained"
+              "queryRef": "ValidationScores.Validation R2",
+              "nativeQueryRef": "Validation R2"
             }
           ]
         }
@@ -58,10 +58,10 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Models"
+                    "Entity": "ValidationScores"
                   }
                 },
-                "Property": "Variation explained"
+                "Property": "Validation R2"
               }
             },
             "direction": "Descending"

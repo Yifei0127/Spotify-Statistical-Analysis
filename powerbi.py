@@ -20,13 +20,13 @@ def table(name,file,cols,measures):
     compact=[[r[k] if i==0 else float(r[k]) for i,k in enumerate(cols)] for r in data]
     b=base64.b64encode(json.dumps(compact).encode()).decode()
     m='Table.FromRows(Json.Document(Binary.FromText("'+b+'", BinaryEncoding.Base64)), type table ['+', '.join(h+(' = text' if not i else ' = number') for i,h in enumerate(headings))+'])'
-    tables.append({'name':name,'columns':[{'name':h,'sourceColumn':h,'dataType':'string' if i==0 else 'double','summarizeBy':'none'} for i,h in enumerate(headings)],'partitions':[{'name':name,'mode':'import','source':{'type':'m','expression':m}}],'measures':[{'name':k,'expression':v,'formatString':'0.00%' if 'explained' in k else '0.00'} for k,v in measures.items()]})
+    tables.append({'name':name,'columns':[{'name':h,'sourceColumn':h,'dataType':'string' if i==0 else 'double','summarizeBy':'none'} for i,h in enumerate(headings)],'partitions':[{'name':name,'mode':'import','source':{'type':'m','expression':m}}],'measures':[{'name':k,'expression':v,'formatString':'0.00%' if 'explained' in k or k=='Validation R2' else '0.00'} for k,v in measures.items()]})
 table('Genres','genre_metrics',{'genre':'Genre','mean':'AverageScore','p70':'Rate70','median':'Midpoint'},
       {'Mean popularity':'AVERAGE(Genres[AverageScore])','Percent scoring 70+':'100 * AVERAGE(Genres[Rate70])'})
 table('Scenarios','sensitivity',{'sample':'Scenario','gap':'Difference','r2':'RSquared'},
       {'Popularity gap':'MAX(Scenarios[Difference])','Share explained':'MAX(Scenarios[RSquared])'})
-table('Models','models',{'model':'Method','mae':'ErrorPoints','r2':'RSquared'},
-      {'Mean absolute error':'MAX(Models[ErrorPoints])','Variation explained':'MAX(Models[RSquared])'})
+table('ValidationScores','models',{'model':'EstimatorName','mae':'AbsoluteErrorValue','r2':'R2Value'},
+      {'Validation MAE':"MAX('ValidationScores'[AbsoluteErrorValue])",'Validation R2':"MAX('ValidationScores'[R2Value])"})
 table('Features','features',{'feature':'Attribute','threshold':'Cutoff','std_gap':'Gap'},
       {'Standardized gap':'CALCULATE(MAX(Features[Gap]),Features[Cutoff]=70)'})
 table('Importance','importance',{'feature':'Attribute','delta_mae':'Change'},
@@ -67,6 +67,7 @@ def page(title,charts):
                            'visualContainerObjects':{'title':[{'properties':title_props}]}})
 page('01   Genre rankings',[('Genres','Genre','Mean popularity','Mean score by genre'),('Genres','Genre','Percent scoring 70+','Share scoring 70 or above (%)')])
 page('02   Audio features',[('Features','Attribute','Standardized gap','70+ vs below 70 | difference in standard deviations'),('Importance','Attribute','Error increase','Change in held-out MAE after shuffling')])
-page('03   Artist validation',[('Models','Method','Mean absolute error','Average absolute error in points'),('Models','Method','Variation explained','Out-of-fold R squared')])
+page('03   Artist validation',[('ValidationScores','EstimatorName','Validation MAE','Average absolute error in points'),('ValidationScores','EstimatorName','Validation R2','Out-of-fold R squared')])
 page('04   Data quality',[('Scenarios','Scenario','Popularity gap','Louder minus quieter | score difference'),('Scenarios','Scenario','Share explained','Loudness alone | in-sample R squared')])
 definition('pages/pages.json','pagesMetadata','1.0.0',pageOrder=pages,activePageName=pages[0])
+
