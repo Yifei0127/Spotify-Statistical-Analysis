@@ -9,7 +9,8 @@ def save(path,obj):
     f.parent.mkdir(exist_ok=True,parents=True)
     f.write_text(json.dumps(obj,ensure_ascii=False,indent=2),encoding='utf-8')
 save('Spotify.pbip',{'version':'1.0','artifacts':[{'report':{'path':'Spotify.Report'}}],'settings':{'enableAutoRecovery':True}})
-save('Spotify.Report/definition.pbir',{'version':'1.0','datasetReference':{'byPath':{'path':'../Spotify.SemanticModel'}}})
+schema='https://developer.microsoft.com/json-schemas/fabric/item/report/'
+save('Spotify.Report/definition.pbir',{'$schema':schema+'definitionProperties/2.0.0/schema.json','version':'4.0','datasetReference':{'byPath':{'path':'../Spotify.SemanticModel'}}})
 save('Spotify.SemanticModel/definition.pbism',{'version':'1.0','settings':{}})
 tables=[]
 def table(name,file,cols,measures):
@@ -31,27 +32,41 @@ table('Features','features',{'feature':'Attribute','threshold':'Cutoff','std_gap
 table('Importance','importance',{'feature':'Attribute','delta_mae':'Change'},
       {'Error increase':'MAX(Importance[Change])'})
 save('Spotify.SemanticModel/model.bim',{'compatibilityLevel':1567,'model':{'culture':'en-US','sourceQueryCulture':'en-US','defaultPowerBIDataSourceVersion':'powerBI_V3','tables':tables}})
+def definition(path,kind,schema_version,**data):
+    save('Spotify.Report/definition/'+path,{'$schema':schema+'definition/'+kind+'/'+schema_version+'/schema.json',**data})
+
+theme='CY25SU12'
+definition('version.json','versionMetadata','1.0.0',version='2.0.0')
+definition('report.json','report','2.0.0',
+    themeCollection={'baseTheme':{'name':theme,'reportVersionAtImport':'5.55','type':'SharedResources'}},
+    resourcePackages=[{'name':'SharedResources','type':'SharedResources','items':[
+        {'name':theme,'path':'BaseThemes/'+theme+'.json','type':'BaseTheme'}]}])
 pages=[]
 def page(title,charts):
-    idx=len(pages)
-    vs=[]
-    for i,(t,field,measure,caption) in enumerate(charts):
-        x=20+630*(i%2);y=15+350*(i//2);w=610;h=338 if len(charts)>2 else 680
-        pos=dict(x=x,y=y,width=w,height=h,z=i,tabOrder=i)
-        sel=[];pro={}
-        for role,kind,k in [('Category','Column',field),('Y','Measure',measure)]:
-            ref=t+'.'+k
-            sel.append({kind:{'Expression':{'SourceRef':{'Source':'s'}},'Property':k},'Name':ref,'NativeReferenceName':k})
-            pro[role]=[{'queryRef':ref}]
-        q={'Version':2,'From':[{'Name':'s','Entity':t,'Type':0}],'Select':sel,'OrderBy':[{'Direction':1 if t=='Duration' else 2,'Expression':{k:v for k,v in sel[0 if t=='Duration' else 1].items() if k in ('Measure','Column')}}]}
-        def literal(s):return {'expr':{'Literal':{'Value':s}}}
-        conf={'name':f'{idx+1:010x}{i+1:010x}','layouts':[{'id':0,'position':pos}],'singleVisual':{'visualType':'clusteredBarChart','projections':pro,'prototypeQuery':q,'drillFilterOtherVisuals':True,'vcObjects':{'title':[{'properties':{'show':literal('true'),'text':literal("'"+caption+"'")}}]}}}
-        vs.append(dict(x=x,y=y,width=w,height=h,z=i,config=json.dumps(conf),filters='[]'))
-    pages.append(dict(id=idx,name='ReportSection'+str(idx+1),displayName=title,ordinal=idx,filters='[]',width=1280,height=720,displayOption=1,visualContainers=vs))
+    pid=f'{len(pages)+1:020x}'
+    pages.append(pid)
+    folder='pages/'+pid+'/'
+    definition(folder+'page.json','page','2.0.0',name=pid,displayName=title,
+               width=1280,height=720,displayOption='FitToPage')
+    for i,(table_name,column,measure,caption) in enumerate(charts):
+        vid=f'{len(pages):010x}{i+1:010x}'
+        def projection(kind,key):
+            field={kind:{'Expression':{'SourceRef':{'Entity':table_name}},'Property':key}}
+            return {'field':field,'queryRef':table_name+'.'+key,'nativeQueryRef':key}
+        category=projection('Column',column)
+        category['active']=True
+        value=projection('Measure',measure)
+        query={'queryState':{'Category':{'projections':[category]},'Y':{'projections':[value]}},
+               'sortDefinition':{'sort':[{'field':value['field'],'direction':'Descending'}]}}
+        def literal(text):
+            return {'expr':{'Literal':{'Value':text}}}
+        title_props={'show':literal('true'),'text':literal("'"+caption.replace("'","''")+"'")}
+        definition(folder+'visuals/'+vid+'/visual.json','visualContainer','2.1.0',
+                   name=vid,position=dict(x=20+i*630,y=20,z=i,width=610,height=680,tabOrder=i),
+                   visual={'visualType':'clusteredBarChart','query':query,'drillFilterOtherVisuals':True,
+                           'visualContainerObjects':{'title':[{'properties':title_props}]}})
 page('01   Genre rankings',[('Genres','Genre','Mean popularity','Mean score by genre'),('Genres','Genre','Percent scoring 70+','Share scoring 70 or above (%)')])
 page('02   Audio features',[('Features','Attribute','Standardized gap','70+ vs below 70 | difference in standard deviations'),('Importance','Attribute','Error increase','Change in held-out MAE after shuffling')])
 page('03   Artist validation',[('Models','Method','Mean absolute error','Average absolute error in points'),('Models','Method','Variation explained','Out-of-fold R squared')])
 page('04   Data quality',[('Scenarios','Scenario','Popularity gap','Louder minus quieter | score difference'),('Scenarios','Scenario','Share explained','Loudness alone | in-sample R squared')])
-save('Spotify.Report/report.json',dict(config=json.dumps({'version':'5.55','activeSectionIndex':0,'settings':{'useStylableVisualContainerHeader':True}}),layoutOptimization=0,resourcePackages=[],sections=pages))
-
-
+definition('pages/pages.json','pagesMetadata','1.0.0',pageOrder=pages,activePageName=pages[0])

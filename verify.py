@@ -29,13 +29,31 @@ for t in tables.values():
     expr=t['partitions'][0]['source']['expression']
     values=json.loads(base64.b64decode(re.search(r'FromText\("([^"]+)"',expr).group(1)))
     assert all(len(r)==len(t['columns']) for r in values)
-report=json.loads(Path('PowerBI/Spotify.Report/report.json').read_text())
-assert len(report['sections'])==4
-for page in report['sections']:
-    for v in page['visualContainers']:
-        q=json.loads(v['config'])['singleVisual']['prototypeQuery']
-        table=tables[q['From'][0]['Entity']]
-        for expr in q['Select']:
-            assert expr['NativeReferenceName'] in [a['name'] for a in table['columns']+table['measures']]
-print("Snapshot, fold metrics and report field references verified.")
-
+report_dir=Path("PowerBI/Spotify.Report")
+assert not (report_dir/"report.json").exists(), "Do not mix legacy and enhanced files"
+folder=report_dir/"definition"
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf8"))
+report=read_json(folder/"report.json")
+theme=report["themeCollection"]["baseTheme"]
+assert any(item["name"]==theme["name"] and item["type"]=="BaseTheme" and
+           item["path"]=="BaseThemes/"+theme["name"]+".json"
+           for package in report["resourcePackages"] if package["type"]==theme["type"]
+           for item in package["items"])
+assert read_json(report_dir/"definition.pbir")["version"]=="4.0"
+meta=read_json(folder/"pages/pages.json")
+assert len(set(meta["pageOrder"]))==4 and meta["activePageName"] in meta["pageOrder"]
+for page_id in meta["pageOrder"]:
+    page=folder/"pages"/page_id
+    assert read_json(page/"page.json")["name"]==page_id
+    visuals=list(page.glob("visuals/*/visual.json"))
+    assert len(visuals)==2
+    for visual in visuals:
+        config=read_json(visual)
+        assert config["name"]==visual.parent.name
+        query=config["visual"]["query"]["queryState"]
+        for role,kind in [('Category','Column'),('Y','Measure')]:
+            field=query[role]["projections"][0]["field"][kind]
+            table=tables[field["Expression"]["SourceRef"]["Entity"]]
+            assert field["Property"] in [a["name"] for a in table[kind.lower()+"s"]]
+print("Verified data, theme, pages, visuals and model bindings.")
